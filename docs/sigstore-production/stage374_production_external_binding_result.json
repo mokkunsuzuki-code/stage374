@@ -1,7 +1,7 @@
 {
   "stage": 374,
   "engine": "Production Sigstore Signing and Rekor Inclusion Verification Gate",
-  "created_at": "2026-07-13T06:35:56.224064+00:00",
+  "created_at": "2026-07-13T06:46:47.422879+00:00",
   "source_stage": 373,
   "previous_hash": "d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f",
   "stage373_attestation_sha256": "d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f",
@@ -27,7 +27,10 @@
     "attestation_sha256_matches": true,
     "stage373_result_attestation_matches": true,
     "input_expected_attestation_matches": true,
-    "receipt_target_sha256_matches": false,
+    "receipt_target_blob_sha256_matches": false,
+    "receipt_logical_attestation_sha256_matches": false,
+    "rekor_artifact_blob_sha256_matches": false,
+    "rekor_logical_attestation_sha256_matches": false,
     "cosign_version_supported": false,
     "cosign_execution_complete": false,
     "bundle_present": false,
@@ -63,5 +66,5 @@
       "It does not publish OIDC tokens or GitHub credentials."
     ]
   },
-  "result_sha256": "25f41e2cdc805ce87eb2d2897e756fb5b608de841b3dc6034948821ad633e66b"
+  "result_sha256": "113178fe51bdc4231fe8efa5f9ac519792aca84562b51aca8df6d31f5b074e37"
 }

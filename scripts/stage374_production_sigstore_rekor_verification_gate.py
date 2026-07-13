@@ -269,6 +269,28 @@ def main() -> None:
         else None
     )
 
+    receipt_attestation_sha256 = (
+        execution_receipt.get("attestation_sha256")
+        if isinstance(execution_receipt, dict)
+        else None
+    )
+
+    attestation_blob_sha256 = sha256_file(
+        STAGE373_ATTESTATION
+    )
+
+    rekor_artifact_digest = (
+        rekor_receipt.get("artifact_digest")
+        if isinstance(rekor_receipt, dict)
+        else None
+    )
+
+    rekor_attestation_sha256 = (
+        rekor_receipt.get("attestation_sha256")
+        if isinstance(rekor_receipt, dict)
+        else None
+    )
+
     bundle_sha256_actual = sha256_file(BUNDLE_FILE)
 
     bundle_sha256_receipt = (
@@ -375,8 +397,20 @@ def main() -> None:
             expected_attestation_sha256
             == declared_attestation_sha256,
 
-        "receipt_target_sha256_matches":
+        "receipt_target_blob_sha256_matches":
             receipt_target_sha256
+            == attestation_blob_sha256,
+
+        "receipt_logical_attestation_sha256_matches":
+            receipt_attestation_sha256
+            == declared_attestation_sha256,
+
+        "rekor_artifact_blob_sha256_matches":
+            rekor_artifact_digest
+            == attestation_blob_sha256,
+
+        "rekor_logical_attestation_sha256_matches":
+            rekor_attestation_sha256
             == declared_attestation_sha256,
 
         "cosign_version_supported":
@@ -435,7 +469,14 @@ def main() -> None:
     ]
 
     external_transparency_bound = all([
-        checks["receipt_target_sha256_matches"],
+        checks["receipt_target_blob_sha256_matches"],
+        checks[
+            "receipt_logical_attestation_sha256_matches"
+        ],
+        checks["rekor_artifact_blob_sha256_matches"],
+        checks[
+            "rekor_logical_attestation_sha256_matches"
+        ],
         checks["cosign_version_supported"],
         checks["cosign_execution_complete"],
         checks["bundle_present"],

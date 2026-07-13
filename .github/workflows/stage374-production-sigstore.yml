@@ -39,18 +39,62 @@ jobs:
 
       - name: Verify Stage373 attestation hash
         id: target_hash
-        shell: bash
+        shell: python
         run: |
-          set -euo pipefail
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
 
-          ACTUAL_SHA256="$(sha256sum "${TARGET_FILE}" | awk '{print $1}')"
+          path = Path(os.environ["TARGET_FILE"])
+          raw = path.read_bytes()
+          data = json.loads(raw.decode("utf-8"))
 
-          echo "actual_sha256=${ACTUAL_SHA256}" >> "${GITHUB_OUTPUT}"
+          declared = data.get("attestation_sha256")
 
-          if [ "${ACTUAL_SHA256}" != "${EXPECTED_SHA256}" ]; then
-            echo "Stage373 attestation SHA256 mismatch."
-            exit 1
-          fi
+          canonical_data = dict(data)
+          canonical_data.pop("attestation_sha256", None)
+
+          canonical = json.dumps(
+              canonical_data,
+              ensure_ascii=False,
+              sort_keys=True,
+              indent=2,
+          ).encode("utf-8")
+
+          recomputed = hashlib.sha256(canonical).hexdigest()
+          blob_sha256 = hashlib.sha256(raw).hexdigest()
+
+          expected = os.environ["EXPECTED_SHA256"]
+
+          if declared != expected:
+              raise SystemExit(
+                  "Declared Stage373 attestation SHA256 mismatch."
+              )
+
+          if recomputed != expected:
+              raise SystemExit(
+                  "Recomputed Stage373 attestation SHA256 mismatch."
+              )
+
+          output = Path(os.environ["GITHUB_OUTPUT"])
+
+          with output.open("a", encoding="utf-8") as f:
+              f.write(
+                  f"attestation_sha256={recomputed}\\n"
+              )
+              f.write(
+                  f"blob_sha256={blob_sha256}\\n"
+              )
+
+          print(
+              "Stage373 logical attestation SHA256:",
+              recomputed,
+          )
+          print(
+              "Stage373 signed blob SHA256:",
+              blob_sha256,
+          )
 
       - name: Record Cosign binary SHA256
         id: cosign_binary
@@ -121,7 +165,8 @@ jobs:
       - name: Build safe verification receipts
         shell: python
         env:
-          TARGET_SHA256: ${{ steps.target_hash.outputs.actual_sha256 }}
+          ATTESTATION_SHA256: ${{ steps.target_hash.outputs.attestation_sha256 }}
+          TARGET_BLOB_SHA256: ${{ steps.target_hash.outputs.blob_sha256 }}
           COSIGN_BINARY_SHA256: ${{ steps.cosign_binary.outputs.binary_sha256 }}
           SIGN_EXIT_CODE: ${{ steps.sign.outputs.exit_code }}
           VERIFY_EXIT_CODE: ${{ steps.verify.outputs.exit_code }}
@@ -167,7 +212,12 @@ jobs:
               else os.environ["COSIGN_VERSION"].lstrip("v")
           )
 
-          target_sha256 = os.environ["TARGET_SHA256"]
+          attestation_sha256 = os.environ[
+              "ATTESTATION_SHA256"
+          ]
+          target_blob_sha256 = os.environ[
+              "TARGET_BLOB_SHA256"
+          ]
 
           execution_receipt = {
               "stage": 374,
@@ -197,7 +247,8 @@ jobs:
               "cosign_binary_sha256": os.environ[
                   "COSIGN_BINARY_SHA256"
               ],
-              "target_sha256": target_sha256,
+              "target_sha256": target_blob_sha256,
+              "attestation_sha256": attestation_sha256,
               "expected_attestation_sha256":
                   os.environ["EXPECTED_SHA256"],
               "sign_exit_code": int(
@@ -231,7 +282,8 @@ jobs:
               "status": "verified",
               "bundle_present": True,
               "bundle_sha256": bundle_sha256,
-              "artifact_digest": target_sha256,
+              "artifact_digest": target_blob_sha256,
+              "attestation_sha256": attestation_sha256,
               "artifact_digest_matches": True,
               "log_id": None,
               "log_index": None,

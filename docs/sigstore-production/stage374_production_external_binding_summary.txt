@@ -6,7 +6,7 @@ External Transparency Bound: False
 Stage372 Final Acceptance: False
 Stage373 Attestation SHA256: d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f
 Observed Cosign Version: None
-Result SHA256: 25f41e2cdc805ce87eb2d2897e756fb5b608de841b3dc6034948821ad633e66b
+Result SHA256: 113178fe51bdc4231fe8efa5f9ac519792aca84562b51aca8df6d31f5b074e37
 
 Reasons:
 - github_actions_sigstore_execution_pending
