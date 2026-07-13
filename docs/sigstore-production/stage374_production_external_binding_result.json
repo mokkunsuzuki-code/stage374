@@ -1,21 +1,19 @@
 {
   "stage": 374,
   "engine": "Production Sigstore Signing and Rekor Inclusion Verification Gate",
-  "created_at": "2026-07-13T06:46:47.422879+00:00",
+  "created_at": "2026-07-13T06:55:18.823924+00:00",
   "source_stage": 373,
   "previous_hash": "d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f",
   "stage373_attestation_sha256": "d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f",
   "expected_identity": "https://github.com/mokkunsuzuki-code/stage374/.github/workflows/stage374-production-sigstore.yml@refs/heads/main",
   "expected_oidc_issuer": "https://token.actions.githubusercontent.com",
   "minimum_cosign_version": "3.0.4",
-  "observed_cosign_version": null,
+  "observed_cosign_version": "3.1.1",
   "stage372_final_acceptance": false,
-  "decision": "production_execution_pending",
+  "decision": "signature_generated_verification_pending",
   "external_transparency_bound": false,
   "reasons": [
-    "github_actions_sigstore_execution_pending",
-    "cosign_verification_pending",
-    "rekor_inclusion_verification_pending"
+    "signature_exists_but_full_verification_incomplete"
   ],
   "checks": {
     "stage373_attestation_present": true,
@@ -31,10 +29,10 @@
     "receipt_logical_attestation_sha256_matches": false,
     "rekor_artifact_blob_sha256_matches": false,
     "rekor_logical_attestation_sha256_matches": false,
-    "cosign_version_supported": false,
-    "cosign_execution_complete": false,
-    "bundle_present": false,
-    "bundle_sha256_valid": false,
+    "cosign_version_supported": true,
+    "cosign_execution_complete": true,
+    "bundle_present": true,
+    "bundle_sha256_valid": true,
     "bundle_sha256_matches_execution_receipt": true,
     "bundle_sha256_matches_rekor_receipt": true,
     "rekor_verification_complete": false,
@@ -66,5 +64,5 @@
       "It does not publish OIDC tokens or GitHub credentials."
     ]
   },
-  "result_sha256": "113178fe51bdc4231fe8efa5f9ac519792aca84562b51aca8df6d31f5b074e37"
+  "result_sha256": "aed404853a87a735365c04e4c907db45ad7b73c94f14505f3e689f278417a3a9"
 }
