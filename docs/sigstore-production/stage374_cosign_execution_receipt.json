@@ -1,0 +1,20 @@
+{
+  "stage": 374,
+  "receipt_type": "cosign_execution_receipt",
+  "source_stage": 373,
+  "execution_status": "not_executed",
+  "execution_mode": "github_actions_oidc",
+  "cosign_version": null,
+  "cosign_binary_sha256": null,
+  "target_sha256": null,
+  "expected_attestation_sha256": "d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f",
+  "sign_exit_code": null,
+  "verify_exit_code": null,
+  "bundle_sha256": null,
+  "verify_output_sha256": null,
+  "expected_identity": "https://github.com/mokkunsuzuki-code/stage374/.github/workflows/stage374-production-sigstore.yml@refs/heads/main",
+  "expected_oidc_issuer": "https://token.actions.githubusercontent.com",
+  "signature_verified": false,
+  "identity_verified": false,
+  "oidc_issuer_verified": false
+}

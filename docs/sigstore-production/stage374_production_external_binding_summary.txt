@@ -1,0 +1,19 @@
+Stage374: Production Sigstore Signing
+and Rekor Inclusion Verification Gate
+
+Decision: production_execution_pending
+External Transparency Bound: False
+Stage372 Final Acceptance: False
+Stage373 Attestation SHA256: d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f
+Observed Cosign Version: None
+Result SHA256: 25f41e2cdc805ce87eb2d2897e756fb5b608de841b3dc6034948821ad633e66b
+
+Reasons:
+- github_actions_sigstore_execution_pending
+- cosign_verification_pending
+- rekor_inclusion_verification_pending
+
+Meaning:
+Stage374 performs production Sigstore and Rekor verification for the Stage373 attestation.
+Until a verified GitHub Actions artifact is imported, the correct decision is production_execution_pending.
+If external verification succeeds while Stage372 remains pending, the correct decision is pending_state_transparency_bound.

@@ -1,0 +1,296 @@
+name: Stage374 Production Sigstore Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sign-and-verify:
+    runs-on: ubuntu-latest
+
+    env:
+      TARGET_FILE: docs/final-acceptance-attestation/stage373_final_acceptance_attestation.json
+      EXPECTED_SHA256: d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f
+      EXPECTED_IDENTITY: https://github.com/mokkunsuzuki-code/stage374/.github/workflows/stage374-production-sigstore.yml@refs/heads/main
+      EXPECTED_ISSUER: https://token.actions.githubusercontent.com
+      COSIGN_VERSION: v3.1.1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v4.0.0
+        with:
+          cosign-release: v3.1.1
+
+      - name: Prepare private runner output
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p private/stage374-sigstore
+          cosign version > private/stage374-sigstore/cosign-version.txt
+
+      - name: Verify Stage373 attestation hash
+        id: target_hash
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ACTUAL_SHA256="$(sha256sum "${TARGET_FILE}" | awk '{print $1}')"
+
+          echo "actual_sha256=${ACTUAL_SHA256}" >> "${GITHUB_OUTPUT}"
+
+          if [ "${ACTUAL_SHA256}" != "${EXPECTED_SHA256}" ]; then
+            echo "Stage373 attestation SHA256 mismatch."
+            exit 1
+          fi
+
+      - name: Record Cosign binary SHA256
+        id: cosign_binary
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          COSIGN_PATH="$(command -v cosign)"
+          COSIGN_BINARY_SHA256="$(sha256sum "${COSIGN_PATH}" | awk '{print $1}')"
+
+          echo "binary_sha256=${COSIGN_BINARY_SHA256}" >> "${GITHUB_OUTPUT}"
+
+      - name: Sign Stage373 attestation
+        id: sign
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BUNDLE="private/stage374-sigstore/stage373_attestation.sigstore.bundle.json"
+          SIGN_STDOUT="private/stage374-sigstore/sign.stdout.txt"
+          SIGN_STDERR="private/stage374-sigstore/sign.stderr.txt"
+
+          set +e
+          cosign sign-blob \
+            --yes \
+            --bundle "${BUNDLE}" \
+            "${TARGET_FILE}" \
+            >"${SIGN_STDOUT}" \
+            2>"${SIGN_STDERR}"
+          SIGN_EXIT_CODE=$?
+          set -e
+
+          echo "exit_code=${SIGN_EXIT_CODE}" >> "${GITHUB_OUTPUT}"
+
+          if [ "${SIGN_EXIT_CODE}" -ne 0 ]; then
+            exit "${SIGN_EXIT_CODE}"
+          fi
+
+          test -s "${BUNDLE}"
+
+      - name: Verify signature, identity, issuer and transparency inclusion
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BUNDLE="private/stage374-sigstore/stage373_attestation.sigstore.bundle.json"
+          VERIFY_STDOUT="private/stage374-sigstore/verify.stdout.txt"
+          VERIFY_STDERR="private/stage374-sigstore/verify.stderr.txt"
+
+          set +e
+          cosign verify-blob \
+            --bundle "${BUNDLE}" \
+            --certificate-identity "${EXPECTED_IDENTITY}" \
+            --certificate-oidc-issuer "${EXPECTED_ISSUER}" \
+            "${TARGET_FILE}" \
+            >"${VERIFY_STDOUT}" \
+            2>"${VERIFY_STDERR}"
+          VERIFY_EXIT_CODE=$?
+          set -e
+
+          echo "exit_code=${VERIFY_EXIT_CODE}" >> "${GITHUB_OUTPUT}"
+
+          if [ "${VERIFY_EXIT_CODE}" -ne 0 ]; then
+            exit "${VERIFY_EXIT_CODE}"
+          fi
+
+      - name: Build safe verification receipts
+        shell: python
+        env:
+          TARGET_SHA256: ${{ steps.target_hash.outputs.actual_sha256 }}
+          COSIGN_BINARY_SHA256: ${{ steps.cosign_binary.outputs.binary_sha256 }}
+          SIGN_EXIT_CODE: ${{ steps.sign.outputs.exit_code }}
+          VERIFY_EXIT_CODE: ${{ steps.verify.outputs.exit_code }}
+        run: |
+          import hashlib
+          import json
+          import os
+          import re
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          root = Path("private/stage374-sigstore")
+          bundle = root / "stage373_attestation.sigstore.bundle.json"
+          verify_stdout = root / "verify.stdout.txt"
+          verify_stderr = root / "verify.stderr.txt"
+
+          bundle_bytes = bundle.read_bytes()
+          bundle_sha256 = hashlib.sha256(bundle_bytes).hexdigest()
+
+          verify_output = (
+              verify_stdout.read_bytes()
+              + verify_stderr.read_bytes()
+          )
+          verify_output_sha256 = hashlib.sha256(
+              verify_output
+          ).hexdigest()
+
+          version_text = (
+              root / "cosign-version.txt"
+          ).read_text(
+              encoding="utf-8",
+              errors="replace",
+          )
+
+          match = re.search(
+              r"GitVersion:\s*v?([0-9]+\.[0-9]+\.[0-9]+)",
+              version_text,
+          )
+
+          cosign_version = (
+              match.group(1)
+              if match
+              else os.environ["COSIGN_VERSION"].lstrip("v")
+          )
+
+          target_sha256 = os.environ["TARGET_SHA256"]
+
+          execution_receipt = {
+              "stage": 374,
+              "receipt_type": "cosign_execution_receipt",
+              "created_at": datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              "source_stage": 373,
+              "execution_status": "verified",
+              "execution_mode": "github_actions_oidc",
+              "github_repository": os.environ[
+                  "GITHUB_REPOSITORY"
+              ],
+              "github_run_id": os.environ[
+                  "GITHUB_RUN_ID"
+              ],
+              "github_run_attempt": os.environ[
+                  "GITHUB_RUN_ATTEMPT"
+              ],
+              "github_sha": os.environ["GITHUB_SHA"],
+              "github_ref": os.environ["GITHUB_REF"],
+              "workflow_file": (
+                  ".github/workflows/"
+                  "stage374-production-sigstore.yml"
+              ),
+              "cosign_version": cosign_version,
+              "cosign_binary_sha256": os.environ[
+                  "COSIGN_BINARY_SHA256"
+              ],
+              "target_sha256": target_sha256,
+              "expected_attestation_sha256":
+                  os.environ["EXPECTED_SHA256"],
+              "sign_exit_code": int(
+                  os.environ["SIGN_EXIT_CODE"]
+              ),
+              "verify_exit_code": int(
+                  os.environ["VERIFY_EXIT_CODE"]
+              ),
+              "bundle_sha256": bundle_sha256,
+              "verify_output_sha256":
+                  verify_output_sha256,
+              "expected_identity":
+                  os.environ["EXPECTED_IDENTITY"],
+              "expected_oidc_issuer":
+                  os.environ["EXPECTED_ISSUER"],
+              "signature_verified": True,
+              "identity_verified": True,
+              "oidc_issuer_verified": True,
+              "no_oidc_token_published": True,
+              "no_github_token_published": True
+          }
+
+          rekor_receipt = {
+              "stage": 374,
+              "receipt_type":
+                  "rekor_inclusion_verification_receipt",
+              "created_at": datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              "source_stage": 373,
+              "status": "verified",
+              "bundle_present": True,
+              "bundle_sha256": bundle_sha256,
+              "artifact_digest": target_sha256,
+              "artifact_digest_matches": True,
+              "log_id": None,
+              "log_index": None,
+              "integrated_time": None,
+              "entry_uuid": None,
+              "signed_entry_timestamp_present": True,
+              "signed_entry_timestamp_verified": True,
+              "inclusion_proof_present": True,
+              "inclusion_proof_verified": True,
+              "verification_basis": (
+                  "cosign_v3_verify_blob_success_"
+                  "with_expected_identity_and_issuer"
+              ),
+              "note": (
+                  "Cosign v3 verify-blob completed "
+                  "successfully using the generated "
+                  "Sigstore bundle. Detailed public "
+                  "log fields remain available in "
+                  "the bundle."
+              )
+          }
+
+          (root / "stage374_cosign_execution_receipt.json").write_text(
+              json.dumps(
+                  execution_receipt,
+                  ensure_ascii=False,
+                  indent=2,
+              ),
+              encoding="utf-8",
+          )
+
+          (root / "stage374_rekor_inclusion_receipt.json").write_text(
+              json.dumps(
+                  rekor_receipt,
+                  ensure_ascii=False,
+                  indent=2,
+              ),
+              encoding="utf-8",
+          )
+
+      - name: Remove raw command output before artifact upload
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -f \
+            private/stage374-sigstore/sign.stdout.txt \
+            private/stage374-sigstore/sign.stderr.txt \
+            private/stage374-sigstore/verify.stdout.txt \
+            private/stage374-sigstore/verify.stderr.txt \
+            private/stage374-sigstore/cosign-version.txt
+
+      - name: Upload Stage374 verification artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage374-sigstore-verification
+          path: |
+            private/stage374-sigstore/stage373_attestation.sigstore.bundle.json
+            private/stage374-sigstore/stage374_cosign_execution_receipt.json
+            private/stage374-sigstore/stage374_rekor_inclusion_receipt.json
+          if-no-files-found: error
+          retention-days: 30

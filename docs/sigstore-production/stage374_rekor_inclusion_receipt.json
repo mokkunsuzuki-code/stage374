@@ -1,0 +1,19 @@
+{
+  "stage": 374,
+  "receipt_type": "rekor_inclusion_verification_receipt",
+  "source_stage": 373,
+  "status": "not_verified",
+  "bundle_present": false,
+  "bundle_sha256": null,
+  "artifact_digest": null,
+  "artifact_digest_matches": false,
+  "log_id": null,
+  "log_index": null,
+  "integrated_time": null,
+  "entry_uuid": null,
+  "signed_entry_timestamp_present": false,
+  "signed_entry_timestamp_verified": false,
+  "inclusion_proof_present": false,
+  "inclusion_proof_verified": false,
+  "verification_basis": "cosign_verify_blob_with_sigstore_bundle"
+}
