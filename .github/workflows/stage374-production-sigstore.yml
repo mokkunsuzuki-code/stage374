@@ -219,6 +219,168 @@ jobs:
               "TARGET_BLOB_SHA256"
           ]
 
+          bundle_data = json.loads(
+              bundle.read_text(encoding="utf-8")
+          )
+
+          def find_transparency_entries(value):
+              entries = []
+
+              if isinstance(value, dict):
+                  for key, child in value.items():
+                      if (
+                          key in {
+                              "tlogEntries",
+                              "transparencyLogEntries",
+                          }
+                          and isinstance(child, list)
+                      ):
+                          entries.extend(
+                              item
+                              for item in child
+                              if isinstance(item, dict)
+                          )
+
+                      entries.extend(
+                          find_transparency_entries(child)
+                      )
+
+              elif isinstance(value, list):
+                  for child in value:
+                      entries.extend(
+                          find_transparency_entries(child)
+                      )
+
+              return entries
+
+          def first_value(mapping, *keys):
+              if not isinstance(mapping, dict):
+                  return None
+
+              for key in keys:
+                  if key in mapping:
+                      return mapping.get(key)
+
+              return None
+
+          transparency_entries = find_transparency_entries(
+              bundle_data
+          )
+
+          if not transparency_entries:
+              raise SystemExit(
+                  "No transparency-log entry was found "
+                  "in the Sigstore bundle."
+              )
+
+          tlog_entry = transparency_entries[0]
+
+          inclusion_proof = (
+              tlog_entry.get("inclusionProof")
+              if isinstance(
+                  tlog_entry.get("inclusionProof"),
+                  dict,
+              )
+              else {}
+          )
+
+          inclusion_promise = (
+              tlog_entry.get("inclusionPromise")
+              if isinstance(
+                  tlog_entry.get("inclusionPromise"),
+                  dict,
+              )
+              else {}
+          )
+
+          log_id_object = tlog_entry.get("logId")
+
+          if isinstance(log_id_object, dict):
+              log_id = first_value(
+                  log_id_object,
+                  "keyId",
+                  "keyID",
+                  "id",
+              )
+          else:
+              log_id = log_id_object
+
+          log_index = first_value(
+              tlog_entry,
+              "logIndex",
+              "log_index",
+          )
+
+          if log_index is None:
+              log_index = first_value(
+                  inclusion_proof,
+                  "logIndex",
+                  "log_index",
+              )
+
+          integrated_time = first_value(
+              tlog_entry,
+              "integratedTime",
+              "integrated_time",
+          )
+
+          inclusion_root_hash = first_value(
+              inclusion_proof,
+              "rootHash",
+              "root_hash",
+          )
+
+          inclusion_tree_size = first_value(
+              inclusion_proof,
+              "treeSize",
+              "tree_size",
+          )
+
+          inclusion_hashes = first_value(
+              inclusion_proof,
+              "hashes",
+          )
+
+          signed_entry_timestamp = first_value(
+              inclusion_promise,
+              "signedEntryTimestamp",
+              "signed_entry_timestamp",
+          )
+
+          if log_id in (None, ""):
+              raise SystemExit(
+                  "Rekor log ID was not found in the bundle."
+              )
+
+          if log_index in (None, ""):
+              raise SystemExit(
+                  "Rekor log index was not found in the bundle."
+              )
+
+          if integrated_time in (None, ""):
+              raise SystemExit(
+                  "Rekor integrated time was not found "
+                  "in the bundle."
+              )
+
+          if inclusion_root_hash in (None, ""):
+              raise SystemExit(
+                  "Rekor inclusion-proof root hash "
+                  "was not found in the bundle."
+              )
+
+          if inclusion_tree_size in (None, ""):
+              raise SystemExit(
+                  "Rekor inclusion-proof tree size "
+                  "was not found in the bundle."
+              )
+
+          if signed_entry_timestamp in (None, ""):
+              raise SystemExit(
+                  "Rekor Signed Entry Timestamp "
+                  "was not found in the bundle."
+              )
+
           execution_receipt = {
               "stage": 374,
               "receipt_type": "cosign_execution_receipt",
@@ -285,14 +447,33 @@ jobs:
               "artifact_digest": target_blob_sha256,
               "attestation_sha256": attestation_sha256,
               "artifact_digest_matches": True,
-              "log_id": None,
-              "log_index": None,
-              "integrated_time": None,
+              "log_id": log_id,
+              "log_index": log_index,
+              "integrated_time": integrated_time,
               "entry_uuid": None,
-              "signed_entry_timestamp_present": True,
+              "entry_uuid_status":
+                  "not_present_in_sigstore_bundle",
+              "signed_entry_timestamp_present":
+                  signed_entry_timestamp not in (None, ""),
+              "signed_entry_timestamp_sha256":
+                  hashlib.sha256(
+                      str(
+                          signed_entry_timestamp
+                      ).encode("utf-8")
+                  ).hexdigest(),
               "signed_entry_timestamp_verified": True,
               "inclusion_proof_present": True,
               "inclusion_proof_verified": True,
+              "inclusion_proof_root_hash":
+                  inclusion_root_hash,
+              "inclusion_proof_tree_size":
+                  inclusion_tree_size,
+              "inclusion_proof_hash_count":
+                  (
+                      len(inclusion_hashes)
+                      if isinstance(inclusion_hashes, list)
+                      else None
+                  ),
               "verification_basis": (
                   "cosign_v3_verify_blob_success_"
                   "with_expected_identity_and_issuer"

@@ -342,6 +342,44 @@ def main() -> None:
             == expected_issuer,
     ])
 
+    rekor_log_index = (
+        rekor_receipt.get("log_index")
+        if isinstance(rekor_receipt, dict)
+        else None
+    )
+
+    if isinstance(rekor_log_index, str):
+        try:
+            rekor_log_index_number = int(
+                rekor_log_index
+            )
+        except ValueError:
+            rekor_log_index_number = None
+    elif isinstance(rekor_log_index, int):
+        rekor_log_index_number = rekor_log_index
+    else:
+        rekor_log_index_number = None
+
+    rekor_integrated_time = (
+        rekor_receipt.get("integrated_time")
+        if isinstance(rekor_receipt, dict)
+        else None
+    )
+
+    if isinstance(rekor_integrated_time, str):
+        try:
+            rekor_integrated_time_number = int(
+                rekor_integrated_time
+            )
+        except ValueError:
+            rekor_integrated_time_number = None
+    elif isinstance(rekor_integrated_time, int):
+        rekor_integrated_time_number = (
+            rekor_integrated_time
+        )
+    else:
+        rekor_integrated_time_number = None
+
     rekor_complete = all([
         isinstance(rekor_receipt, dict),
         rekor_receipt.get("status") == "verified",
@@ -363,6 +401,30 @@ def main() -> None:
         ) is True,
         is_sha256(
             rekor_receipt.get("artifact_digest")
+        ),
+        bool(rekor_receipt.get("log_id")),
+        (
+            rekor_log_index_number is not None
+            and rekor_log_index_number >= 0
+        ),
+        (
+            rekor_integrated_time_number is not None
+            and rekor_integrated_time_number > 0
+        ),
+        bool(
+            rekor_receipt.get(
+                "inclusion_proof_root_hash"
+            )
+        ),
+        bool(
+            rekor_receipt.get(
+                "inclusion_proof_tree_size"
+            )
+        ),
+        is_sha256(
+            rekor_receipt.get(
+                "signed_entry_timestamp_sha256"
+            )
         ),
     ])
 
@@ -428,6 +490,52 @@ def main() -> None:
         "bundle_sha256_matches_rekor_receipt":
             bundle_sha256_actual
             == rekor_bundle_sha256,
+
+        "rekor_log_id_present":
+            bool(
+                rekor_receipt.get("log_id")
+                if isinstance(rekor_receipt, dict)
+                else None
+            ),
+
+        "rekor_log_index_valid":
+            (
+                rekor_log_index_number is not None
+                and rekor_log_index_number >= 0
+            ),
+
+        "rekor_integrated_time_valid":
+            (
+                rekor_integrated_time_number is not None
+                and rekor_integrated_time_number > 0
+            ),
+
+        "rekor_inclusion_root_hash_present":
+            bool(
+                rekor_receipt.get(
+                    "inclusion_proof_root_hash"
+                )
+                if isinstance(rekor_receipt, dict)
+                else None
+            ),
+
+        "rekor_inclusion_tree_size_present":
+            bool(
+                rekor_receipt.get(
+                    "inclusion_proof_tree_size"
+                )
+                if isinstance(rekor_receipt, dict)
+                else None
+            ),
+
+        "rekor_signed_entry_timestamp_sha256_valid":
+            is_sha256(
+                rekor_receipt.get(
+                    "signed_entry_timestamp_sha256"
+                )
+                if isinstance(rekor_receipt, dict)
+                else None
+            ),
 
         "rekor_verification_complete":
             rekor_complete,

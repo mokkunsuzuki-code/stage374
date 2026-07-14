@@ -106,3 +106,45 @@ Production ML-DSA dual-signature verification and downgrade prevention belong to
 ## License
 
 MIT License.
+
+## Current Verified Production State
+
+Stage374 completed real GitHub Actions OIDC signing and external transparency verification.
+
+Current result:
+
+- `decision: pending_state_transparency_bound`
+- `external_transparency_bound: true`
+- `stage372_final_acceptance: false`
+- GitHub Actions run: `29295518405`
+- Cosign version: `3.1.1`
+- signature verification: successful
+- workflow identity verification: successful
+- OIDC issuer verification: successful
+- Rekor inclusion verification: successful
+
+Stage374 preserves the Stage372 pending state. External transparency binding does not convert the pending timestamp result into final timestamp acceptance.
+
+## Execution Scope
+
+`execute_external_operations: false` applies only to the local Python gate.
+
+External operations are:
+
+- disabled in the local gate
+- authorized only in the fixed GitHub Actions workflow
+- executed through GitHub Actions OIDC
+- recorded through public, secret-free verification receipts
+
+## Rekor Audit Details
+
+The Stage374 GitHub Actions workflow extracts public Rekor details from the Sigstore bundle, including:
+
+- Rekor log ID
+- Rekor log index
+- integrated time
+- inclusion-proof root hash
+- inclusion-proof tree size
+- Signed Entry Timestamp SHA256
+
+`entry_uuid` is not invented when it is not present in the Sigstore bundle.
