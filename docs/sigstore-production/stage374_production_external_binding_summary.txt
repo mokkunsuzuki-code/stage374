@@ -6,7 +6,7 @@ External Transparency Bound: False
 Stage372 Final Acceptance: False
 Stage373 Attestation SHA256: d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f
 Observed Cosign Version: 3.1.1
-Result SHA256: aed404853a87a735365c04e4c907db45ad7b73c94f14505f3e689f278417a3a9
+Result SHA256: 33760070efc27b86492df3207d77112e27643e12f25254bb7c0ae8c20f022a1c
 
 Reasons:
 - signature_exists_but_full_verification_incomplete

@@ -118,3 +118,14 @@ __pycache__/
 
 # Keep Stage374 workflow public
 !.github/workflows/stage374-production-sigstore.yml
+
+# Keep inherited workflows private in Stage374
+.github/workflows/stage336-live-intel.yml
+.github/workflows/stage342-external-anchor.yml
+.github/workflows/stage350-enforcement.yml
+.github/workflows/stage351-hybrid-signature-manifest.yml
+.github/workflows/stage352-signature-manifest-verification.yml
+.github/workflows/stage353-verification-transparency-chain.yml
+
+# Keep Stage374 workflow public
+!.github/workflows/stage374-production-sigstore.yml

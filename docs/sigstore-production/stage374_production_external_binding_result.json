@@ -1,7 +1,7 @@
 {
   "stage": 374,
   "engine": "Production Sigstore Signing and Rekor Inclusion Verification Gate",
-  "created_at": "2026-07-13T06:55:18.823924+00:00",
+  "created_at": "2026-07-14T00:13:57.394371+00:00",
   "source_stage": 373,
   "previous_hash": "d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f",
   "stage373_attestation_sha256": "d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f",
@@ -64,5 +64,5 @@
       "It does not publish OIDC tokens or GitHub credentials."
     ]
   },
-  "result_sha256": "aed404853a87a735365c04e4c907db45ad7b73c94f14505f3e689f278417a3a9"
+  "result_sha256": "33760070efc27b86492df3207d77112e27643e12f25254bb7c0ae8c20f022a1c"
 }
