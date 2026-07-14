@@ -81,10 +81,10 @@ jobs:
 
           with output.open("a", encoding="utf-8") as f:
               f.write(
-                  f"attestation_sha256={recomputed}\\n"
+                  f"attestation_sha256={recomputed}\n"
               )
               f.write(
-                  f"blob_sha256={blob_sha256}\\n"
+                  f"blob_sha256={blob_sha256}\n"
               )
 
           print(
