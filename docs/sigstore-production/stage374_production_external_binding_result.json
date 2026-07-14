@@ -1,7 +1,7 @@
 {
   "stage": 374,
   "engine": "Production Sigstore Signing and Rekor Inclusion Verification Gate",
-  "created_at": "2026-07-14T00:13:57.394371+00:00",
+  "created_at": "2026-07-14T00:20:20.179314+00:00",
   "source_stage": 373,
   "previous_hash": "d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f",
   "stage373_attestation_sha256": "d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f",
@@ -10,10 +10,10 @@
   "minimum_cosign_version": "3.0.4",
   "observed_cosign_version": "3.1.1",
   "stage372_final_acceptance": false,
-  "decision": "signature_generated_verification_pending",
-  "external_transparency_bound": false,
+  "decision": "pending_state_transparency_bound",
+  "external_transparency_bound": true,
   "reasons": [
-    "signature_exists_but_full_verification_incomplete"
+    "stage372_pending_state_external_binding_verified"
   ],
   "checks": {
     "stage373_attestation_present": true,
@@ -25,17 +25,17 @@
     "attestation_sha256_matches": true,
     "stage373_result_attestation_matches": true,
     "input_expected_attestation_matches": true,
-    "receipt_target_blob_sha256_matches": false,
-    "receipt_logical_attestation_sha256_matches": false,
-    "rekor_artifact_blob_sha256_matches": false,
-    "rekor_logical_attestation_sha256_matches": false,
+    "receipt_target_blob_sha256_matches": true,
+    "receipt_logical_attestation_sha256_matches": true,
+    "rekor_artifact_blob_sha256_matches": true,
+    "rekor_logical_attestation_sha256_matches": true,
     "cosign_version_supported": true,
     "cosign_execution_complete": true,
     "bundle_present": true,
     "bundle_sha256_valid": true,
     "bundle_sha256_matches_execution_receipt": true,
     "bundle_sha256_matches_rekor_receipt": true,
-    "rekor_verification_complete": false,
+    "rekor_verification_complete": true,
     "private_material_detected": false,
     "forbidden_public_file_detected": false
   },
@@ -64,5 +64,5 @@
       "It does not publish OIDC tokens or GitHub credentials."
     ]
   },
-  "result_sha256": "33760070efc27b86492df3207d77112e27643e12f25254bb7c0ae8c20f022a1c"
+  "result_sha256": "578a6435785e2f99720240c42d608cffb3b78f11b82600b70d80d5e69df78c0d"
 }

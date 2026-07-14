@@ -1,15 +1,15 @@
 Stage374: Production Sigstore Signing
 and Rekor Inclusion Verification Gate
 
-Decision: signature_generated_verification_pending
-External Transparency Bound: False
+Decision: pending_state_transparency_bound
+External Transparency Bound: True
 Stage372 Final Acceptance: False
 Stage373 Attestation SHA256: d54b7524ced420f664da9d370985585d649ce80584b64bdf87342f89dbfde89f
 Observed Cosign Version: 3.1.1
-Result SHA256: 33760070efc27b86492df3207d77112e27643e12f25254bb7c0ae8c20f022a1c
+Result SHA256: 578a6435785e2f99720240c42d608cffb3b78f11b82600b70d80d5e69df78c0d
 
 Reasons:
-- signature_exists_but_full_verification_incomplete
+- stage372_pending_state_external_binding_verified
 
 Meaning:
 Stage374 performs production Sigstore and Rekor verification for the Stage373 attestation.
